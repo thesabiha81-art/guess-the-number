@@ -1,0 +1,138 @@
+#
+# This is a text-based Number Guessing Game.
+# The computer randomly chooses a number, and the player tries to guess it.
+# The game includes a menu for different difficulty levels and a hardcore mode with limited attempts.
+# It tracks your best score and provides hints after each guess.
+# To play, simply run the Python file and follow the on-screen instructions.
+#
+
+import random
+import time
+
+def play_game(best_score, is_hardcore=False):
+    """
+    Manages a single round of the number guessing game.
+    """
+    # Define difficulty levels and their corresponding number ranges
+    difficulty_levels = {
+        '1': {'range': (1, 50), 'name': 'Easy'},
+        '2': {'range': (1, 100), 'name': 'Normal'},
+        '3': {'range': (1, 250), 'name': 'Hard'},
+        '4': {'range': (1, 500), 'name': 'Insane'},
+    }
+
+    print("\n--- New Game ---")
+    
+    # Allow the user to select a difficulty level
+    if not is_hardcore:
+        print("Select a difficulty level:")
+        for key, value in difficulty_levels.items():
+            print(f"{key}. {value['name']} ({value['range'][0]} - {value['range'][1]})")
+        
+        while True:
+            choice = input("Enter your choice (1, 2, 3, or 4): ")
+            if choice in difficulty_levels:
+                lower, upper = difficulty_levels[choice]['range']
+                break
+            else:
+                print("Invalid choice. Please select a valid option.")
+    else:
+        # Hardcore mode defaults to the hard range
+        lower, upper = (1, 250)
+        max_attempts = 7  # Limited attempts for hardcore mode
+        print(f"HARDCORE MODE! You have only {max_attempts} attempts to guess the number.")
+        print(f"The number is between {lower} and {upper}.")
+
+    # The computer chooses a random number within the selected range
+    secret_number = random.randint(lower, upper)
+    attempts = 0
+    start_time = time.time()
+    
+    print(f"\nI'm thinking of a number between {lower} and {upper}.")
+    print("Can you guess it?")
+
+    while True:
+        try:
+            # Get the user's guess and validate it
+            guess = int(input("Enter your guess: "))
+            attempts += 1
+            
+            # Check for close guesses and provide special hints
+            if abs(guess - secret_number) <= 5 and guess != secret_number:
+                print("You're getting warm! You're very close!")
+            
+            # Provide standard hints
+            if guess < secret_number:
+                print("Too low! Guess a little higher.")
+            elif guess > secret_number:
+                print("Too high! Try a lower number.")
+            else:
+                # The user guessed correctly
+                end_time = time.time()
+                elapsed_time = round(end_time - start_time, 2)
+                
+                print(f"\nCongratulations! You guessed the number {secret_number} correctly!")
+                print(f"It took you {attempts} attempts and {elapsed_time} seconds.")
+                
+                # Update high score if applicable
+                if best_score is None or attempts < best_score:
+                    best_score = attempts
+                    print("🎉 That's a new high score! 🎉")
+                
+                return attempts, best_score
+            
+            # Check for game over in hardcore mode
+            if is_hardcore and attempts >= max_attempts and guess != secret_number:
+                print("\nGAME OVER! You ran out of attempts.")
+                print(f"The secret number was {secret_number}.")
+                return attempts, best_score
+
+        except ValueError:
+            print("Invalid input. Please enter a whole number.")
+
+def main():
+    """
+    The main function to run the game, including the menu and game loop.
+    """
+    best_score = None
+    
+    while True:
+        print("\n=== Number Guessing Game ===")
+        print("1. Play a new game (Normal)")
+        print("2. Play a new game (Hardcore Mode)")
+        print("3. View best score")
+        print("4. Exit")
+        
+        try:
+            choice = input("Enter your choice (1, 2, 3, or 4): ")
+            
+            if choice == '1':
+                # Play normal mode
+                current_score, best_score = play_game(best_score)
+                
+            elif choice == '2':
+                # Play hardcore mode
+                current_score, best_score = play_game(best_score, is_hardcore=True)
+                
+            elif choice == '3':
+                # Display the best score
+                if best_score is not None:
+                    print(f"\nYour current best score is {best_score} attempts.")
+                else:
+                    print("\nYou haven't played a game yet. Play one to set a score!")
+                    
+            elif choice == '4':
+                # Exit the game
+                print("\nThanks for playing! Goodbye!")
+                break
+                
+            else:
+                print("Invalid choice. Please enter 1, 2, 3, or 4.")
+        
+        except Exception as e:
+            # Catch any unexpected errors
+            print(f"An unexpected error occurred: {e}")
+
+# Entry point of the script
+if __name__ == "__main__":
+    main()
